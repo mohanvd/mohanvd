@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Sets the README's name and section labels in the site's own type.
+"""Traces the README's display type out of the site's own fonts.
 
 GitHub renders a README in its own fonts and colours, and nothing in Markdown
-can change that. So the few pieces of display type, the name and the section
-labels, are traced here into SVG outlines from the same font files
-mohanadtarek.com serves, at the size, weight, tracking and optical size its
-type scale gives them, and filled with its `fg` and `muted` tokens. Everything
-that is read rather than looked at stays real text.
+can change that. So the few pieces of display type, the name over the land and
+the chapter titles, are traced here into SVG outlines from the same font files
+mohanadtarek.com serves, at the size, weight, tracking and optical size the
+site gives them. Everything that is read rather than looked at stays real text.
 
 Nothing about the design is written down in this file. Sizes and colours are
 read out of the site's src/design/tokens.ts, so the README follows the site
-when a token changes: run this again and commit what it draws.
+when a token changes: run this again, then scripts/land.mts, and commit what
+they draw.
 
 Run by hand, not on a schedule:
 
     python scripts/type.py [path to a mohanadtarek.com checkout]
 
-It also writes type/atlas.json for scripts/window.mjs, which redraws a picture
+It writes type/outlines.json for scripts/land.mts (the outlines and the
+palette), and type/atlas.json for scripts/window.mjs, which redraws a picture
 every hour and has to set type that changes: the glyph outlines, advances and
 kerning of the styles it uses, with the palette and the widths of the page.
 
@@ -28,7 +29,6 @@ import json
 import re
 import sys
 from io import BytesIO
-from math import ceil
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -40,19 +40,17 @@ SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "mohanadtarek.c
 DESIGN = SITE / "src" / "design"
 OUT = ROOT / "type"
 
-# What gets set, and as what. `step` is a step of the site's type scale, `color`
-# a name from its palette, and the pairings are the homepage's own: the name is
-# its <h1> (text-h1 font-semibold), a label is one of its section headings
-# (font-mono text-label font-semibold uppercase text-muted).
+# What gets set, and as what, for scripts/land.ts, which draws the pictures the
+# README is made of. `step` is a step of the site's type scale. The name is
+# the home page's: set as .poster-name in globals.css sets it, in two lines,
+# at the size the home scene gives it (`at.name.size` in scenes.ts). A
+# chapter title is the home page's <h2> (components/chapter.tsx: text-h1,
+# font-normal). Outlines only: land.ts places them and gives them colour.
 SERIF = "newsreader-latin-var.woff2"
 MONO = "jetbrains-mono-latin-var.woff2"
-NAME = dict(font=SERIF, step="h1", weight=600, color="fg", upper=False)
-LABEL = dict(font=MONO, step="label", weight=600, color="muted", upper=True)
-
-PIECES = {
-    "name": ("Mohanad Tarek", NAME),
-    "label-elsewhere": ("Elsewhere", LABEL),
-}
+POSTER = dict(lines=["Mohanad", "Tarek"], size=128, lineHeight=0.98, letterSpacing=-0.02, weight=400, opsz=18)
+CHAPTER = dict(step="h1", weight=400)
+CHAPTERS = ["Projects", "Awards", "Now", "Elsewhere"]
 
 # The styles the window sets its changing text in: a note as the site sets a
 # sidenote, and its figures and labels as the site sets metadata and section
@@ -63,7 +61,7 @@ ATLAS = {
     "meta": dict(font=MONO, step="meta", weight=400),
     "label": dict(font=MONO, step="label", weight=600),
 }
-CHARSET = [chr(code) for code in range(32, 127)] + list("°·’–−")
+CHARSET = [chr(code) for code in range(32, 127)] + list("°·’−")
 LIGATURES = ["ff", "fi", "fl", "ffi", "ffl"]
 
 ROOT_FONT_SIZE = 16  # px in a rem, at the browser's default text size
@@ -111,21 +109,20 @@ def number(value):
     return f"{value:.1f}".rstrip("0").rstrip(".")
 
 
-def trace(text, font, step, weight, color, upper):
-    """One line of type as SVG paths, in the line box CSS would give it."""
+def outline(text, font, px, letter_spacing, weight, opsz=None):
+    """One line of type as SVG paths in font units, flipped and scaled to px,
+    with the baseline at y=0 and the ink starting at x=0."""
     variations = {"wght": weight}
-    if "opsz" in step:
-        variations["opsz"] = step["opsz"]
+    if opsz is not None:
+        variations["opsz"] = opsz
     hb_font, upem, ascender, descender = load(font, variations)
 
     buffer = hb.Buffer()
-    buffer.add_str(text.upper() if upper else text)
+    buffer.add_str(text)
     buffer.guess_segment_properties()
-    hb.shape(hb_font, buffer)  # kerning, as the page's font-kerning: normal
+    hb.shape(hb_font, buffer)
 
-    # letter-spacing follows every glyph but is trimmed after the last, so the
-    # picture ends where the ink does.
-    tracking = step["letterSpacing"] * upem
+    tracking = letter_spacing * upem
     paths, x = [], 0.0
     for info, position in zip(buffer.glyph_infos, buffer.glyph_positions):
         pen = SVGPathPen(None, ntos=number)
@@ -133,27 +130,13 @@ def trace(text, font, step, weight, color, upper):
         if d := pen.getCommands():
             paths.append(f'<path transform="translate({number(x + position.x_offset)},0)" d="{d}"/>')
         x += position.x_advance + tracking
-    advance = x - tracking
-
-    # The line box: the font's own ascent and descent, centred in the step's
-    # line-height, which is where a browser puts the baseline.
-    scale = step["px"] / upem
-    height = round(step["px"] * step["lineHeight"])
-    baseline = (height - (ascender - descender) * scale) / 2 + ascender * scale
-    width = ceil(advance * scale)
-
-    def svg(fill):
-        return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-            f'width="{width}" height="{height}" role="img" aria-labelledby="t">\n'
-            f"<!-- Drawn by scripts/type.py from mohanadtarek.com's {font} and design tokens. -->\n"
-            f'<title id="t">{text}</title>\n'
-            f'<g fill="{fill}" transform="translate(0,{baseline:.2f}) scale({scale:.5f},-{scale:.5f})">'
-            f'{"".join(paths)}</g>\n'
-            "</svg>\n"
-        )
-
-    return svg, width, height
+    scale = px / upem
+    return {
+        "g": f'<g transform="scale({scale:.5f},-{scale:.5f})">{"".join(paths)}</g>',
+        "width": round((x - tracking) * scale, 2),
+        "ascender": round(ascender * scale, 2),
+        "descender": round(descender * scale, 2),
+    }
 
 
 def atlas(font, step, weight):
@@ -215,15 +198,30 @@ def main():
         newline="\n",
     )
 
-    for name, (text, style) in PIECES.items():
-        svg, width, height = trace(
-            text, style["font"], steps[style["step"]], style["weight"], style["color"], style["upper"]
-        )
-        for scheme, colors in palette.items():
-            (OUT / f"{name}-{scheme}.svg").write_text(svg(colors[style["color"]]), encoding="utf-8", newline="\n")
-        # The README's <img> tags repeat these so the page does not shift as
-        # the pictures load.
-        print(f'{name}: width="{width}" height="{height}"')
+    # The name, a line at a time. A browser puts each line's baseline where
+    # the font's ascent and descent, centred in the line-height, leave it.
+    px = POSTER["size"]
+    line = px * POSTER["lineHeight"]
+    name = []
+    for i, text in enumerate(POSTER["lines"]):
+        o = outline(text, SERIF, px, POSTER["letterSpacing"], POSTER["weight"], POSTER["opsz"])
+        o["baseline"] = round(i * line + (line - (o["ascender"] - o["descender"])) / 2 + o["ascender"], 2)
+        name.append(o)
+
+    step = steps[CHAPTER["step"]]
+    chapters = {}
+    for text in CHAPTERS:
+        o = outline(text, SERIF, step["px"], step["letterSpacing"], CHAPTER["weight"], step.get("opsz"))
+        height = step["px"] * step["lineHeight"]
+        o["height"] = round(height, 2)
+        o["baseline"] = round((height - (o["ascender"] - o["descender"])) / 2 + o["ascender"], 2)
+        chapters[text] = o
+
+    (OUT / "outlines.json").write_text(
+        json.dumps({"palette": palette, "name": name, "chapters": chapters}, separators=(",", ":")),
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 if __name__ == "__main__":
