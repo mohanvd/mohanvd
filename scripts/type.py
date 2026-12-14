@@ -39,7 +39,7 @@ SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "mohanadtarek.c
 DESIGN = SITE / "src" / "design"
 OUT = ROOT / "type"
 
-# What gets set, and as what, for scripts/land.mts, which draws the pictures the
+# What gets set, and as what, for scripts/land.mts, which draws the picture the
 # README is made of. `step` is a step of the site's type scale. The name is
 # the home page's: set as .poster-name in globals.css sets it, in two lines,
 # at the size the home scene gives it (`at.name.size` in scenes.ts).
