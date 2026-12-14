@@ -2,8 +2,7 @@
 """Traces the README's display type out of the site's own fonts.
 
 GitHub renders a README in its own fonts and colours, and nothing in Markdown
-can change that. So the few pieces of display type, the name over the land and
-the chapter titles, are traced here into SVG outlines from the same font files
+can change that. So the few pieces of display type, the name over the land, is traced here into SVG outlines from the same font files
 mohanadtarek.com serves, at the size, weight, tracking and optical size the
 site gives them. Everything that is read rather than looked at stays real text.
 
@@ -40,17 +39,14 @@ SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "mohanadtarek.c
 DESIGN = SITE / "src" / "design"
 OUT = ROOT / "type"
 
-# What gets set, and as what, for scripts/land.ts, which draws the pictures the
+# What gets set, and as what, for scripts/land.mts, which draws the pictures the
 # README is made of. `step` is a step of the site's type scale. The name is
 # the home page's: set as .poster-name in globals.css sets it, in two lines,
-# at the size the home scene gives it (`at.name.size` in scenes.ts). A
-# chapter title is the home page's <h2> (components/chapter.tsx: text-h1,
-# font-normal). Outlines only: land.ts places them and gives them colour.
+# at the size the home scene gives it (`at.name.size` in scenes.ts).
+# Outlines only: land.mts places them and gives them colour.
 SERIF = "newsreader-latin-var.woff2"
 MONO = "jetbrains-mono-latin-var.woff2"
 POSTER = dict(lines=["Mohanad", "Tarek"], size=128, lineHeight=0.98, letterSpacing=-0.02, weight=400, opsz=18)
-CHAPTER = dict(step="h1", weight=400)
-CHAPTERS = ["Projects", "Awards", "Now", "Elsewhere"]
 
 # The styles the window sets its changing text in: a note as the site sets a
 # sidenote, and its figures and labels as the site sets metadata and section
@@ -208,17 +204,8 @@ def main():
         o["baseline"] = round(i * line + (line - (o["ascender"] - o["descender"])) / 2 + o["ascender"], 2)
         name.append(o)
 
-    step = steps[CHAPTER["step"]]
-    chapters = {}
-    for text in CHAPTERS:
-        o = outline(text, SERIF, step["px"], step["letterSpacing"], CHAPTER["weight"], step.get("opsz"))
-        height = step["px"] * step["lineHeight"]
-        o["height"] = round(height, 2)
-        o["baseline"] = round((height - (o["ascender"] - o["descender"])) / 2 + o["ascender"], 2)
-        chapters[text] = o
-
     (OUT / "outlines.json").write_text(
-        json.dumps({"palette": palette, "name": name, "chapters": chapters}, separators=(",", ":")),
+        json.dumps({"palette": palette, "name": name}, separators=(",", ":")),
         encoding="utf-8",
         newline="\n",
     )
