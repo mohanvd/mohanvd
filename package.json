@@ -1,0 +1,16 @@
+{
+  "name": "alexandria-window",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "draw": "node scripts/window.mjs",
+    "harbour": "node scripts/harbour.mjs"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19"
+  }
+}

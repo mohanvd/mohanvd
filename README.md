@@ -1,15 +1,17 @@
-<a href="https://mohanadtarek.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./art/land-dark.svg">
-    <img alt="Mohanad Tarek, over the land by the Nile: the far desert and its palms, the river, and papyrus growing on the near bank." src="./art/land-light.svg" width="100%">
-  </picture>
-</a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./art/harbour-dark.svg">
+  <img alt="Mohanad Tarek. A sailboat passing the Citadel of Qaitbay in Alexandria." src="./art/harbour-light.svg" width="100%">
+</picture>
 
-<a href="https://mohanadtarek.com"><code>mohanadtarek.com</code></a> · <a href="https://mohanadtarek.com/cv"><code>CV</code></a> · <a href="mailto:me@mohanadtarek.com"><code>me@mohanadtarek.com</code></a> · <a href="https://www.linkedin.com/in/mohanadt/"><code>LinkedIn</code></a>
+I’m in my final year at Alexandria STEM School. Our capstone, [Invigil](https://github.com/mohanvd/invigil), is a prototype that flags nearby Bluetooth devices in an exam hall. I wrote the receiver firmware and the dashboard.
 
-<br>
+I also built [EduTrace](https://github.com/mohanvd/edutraceapp) for students at Egypt’s STEM schools. The curriculum viewer is open source.
+
+[mohanadtarek.com](https://mohanadtarek.com) &emsp; [CV](https://mohanadtarek.com/cv) &emsp; [me@mohanadtarek.com](mailto:me@mohanadtarek.com)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mohanvd/mohanvd/window/window-dark.svg">
-  <img alt="The sun's path over Alexandria today, with the sun and the moon where they stand now, the times of sunrise and sunset, and the weather and the day's figures beside it. Redrawn every hour." src="https://raw.githubusercontent.com/mohanvd/mohanvd/window/window-light.svg" width="100%">
+  <img alt="A dated snapshot of Alexandria’s weather and sky. The readings are available in text below." src="https://raw.githubusercontent.com/mohanvd/mohanvd/window/window-light.svg" width="100%">
 </picture>
+
+[Alexandria readings in local time](https://github.com/mohanvd/mohanvd/blob/window/reading.md) with weather data from [Open-Meteo](https://open-meteo.com/).
