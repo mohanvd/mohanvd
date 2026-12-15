@@ -45,22 +45,44 @@ test("day length, apparent altitude and lunar illumination", () => {
   assert.equal(sky(new Date("2026-08-12T17:36Z")).illumination, 0);
 });
 
-test("a model step supplies the time of both pictures and the text", async () => {
+test("the model step dates the harbour, solar curve and almanac together", async () => {
   const files = await render(now, forecast());
+  const text = files["reading.md"];
+  assert.match(text, /15 Dec 2026 at 11:15/);
+  assert.match(text, /16°C, partly cloudy/);
+  assert.match(text, /Open-Meteo/);
   for (const content of Object.values(files)) {
-    assert.match(content, /15 Dec 2026 at 11:15/);
-    assert.match(content, /16°C, partly cloudy/);
+    assert.match(content, /15 Dec 2026/);
     assert.doesNotMatch(content, /NaN|undefined|Infinity/);
   }
   for (const theme of ["light", "dark"]) {
-    const picture = files[`window-${theme}.svg`];
-    assert.match(picture, /<circle/);
-    for (const [, id] of picture.matchAll(/xlink:href="#([^"]+)"/g)) {
-      assert.ok(picture.includes(`id="${id}"`));
+    const chart = files[`window-${theme}.svg`];
+    assert.match(chart, /<circle/);
+    assert.match(chart, /11:15/);
+    assert.ok(text.includes(`./window-${theme}.svg`));
+    const scene = files[`alexandria-${theme}.svg`];
+    assert.match(scene, /clip-path="url\(#coast\)"/);
+    for (const picture of [scene, chart]) {
+      assert.doesNotMatch(picture, /<!-- sky -->|<rect|<script|<image|<foreignObject/);
+      for (const [, id] of picture.matchAll(/(?:xlink:href="#|url\(#)([\w-]+)/g)) {
+        assert.ok(picture.includes(`id="${id}"`), `missing ${id}`);
+      }
     }
   }
-  assert.notEqual(files["window-light.svg"], files["window-dark.svg"]);
+  assert.match(files["alexandria-light.svg"], /Sunrise \d\d:\d\d +Sunset \d\d:\d\d/);
+  assert.match(files["alexandria-dark.svg"], /Waxing crescent, \d+% lit/);
   assert.deepEqual(await render(now, forecast()), files);
+});
+
+test("the illuminated side of the moon changes and the extremes have no slivers", async () => {
+  const moon = async date => (await render(new Date(date), async () => new Response("", { status: 503 })))["alexandria-dark.svg"];
+  assert.match(await moon("2026-12-15T09:00Z"), /transform="scale\(1 1\)"/);
+  assert.match(await moon("2026-12-02T09:00Z"), /transform="scale\(-1 1\)"/);
+  for (const date of ["2026-08-12T17:36Z", "2026-08-28T04:18Z"]) {
+    const scene = await moon(date);
+    assert.match(scene, /(?:New moon, 0|Full moon, 100)% lit/);
+    assert.doesNotMatch(scene, /id="limb"/);
+  }
 });
 
 test("bad, stale, future and previous-day weather is omitted", async () => {
@@ -77,6 +99,8 @@ test("bad, stale, future and previous-day weather is omitted", async () => {
   const midnight = new Date("2026-12-15T22:00Z");
   assert.equal(await weather(midnight, forecast({ time: +midnight / 1000 - 900 })), null);
   const files = await render(midnight, async () => new Response("", { status: 503 }));
-  assert.match(files["reading.md"], /16 Dec 2026 at 00:00.*unavailable/);
+  assert.match(files["reading.md"], /16 Dec 2026 at 00:00.*unavailable/s);
+  assert.match(files["alexandria-dark.svg"], /16 Dec 2026/);
+  assert.doesNotMatch(files["reading.md"], /°C|Open-Meteo/);
   assert.doesNotMatch(files["window-dark.svg"], /<circle|°C|NaN/);
 });

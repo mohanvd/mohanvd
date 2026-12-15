@@ -43,7 +43,7 @@ jobs:
       - name: Publish changed readings
         working-directory: window
         run: |
-          git add -- window-light.svg window-dark.svg reading.md
+          git add -- alexandria-light.svg alexandria-dark.svg window-light.svg window-dark.svg reading.md
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

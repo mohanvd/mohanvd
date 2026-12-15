@@ -31,10 +31,13 @@ export function sky(date) {
   const noon = SearchHourAngle(Body.Sun, city, 0, start).time.date;
   const span = set - rise;
   const minutes = Math.round(span / minute);
-  const illumination = Math.round(100 * Illumination(Body.Moon, date).phase_fraction);
-  const phase = MoonPhase(date);
-  const moon = illumination === 0 || illumination === 100 ? "Moon"
-    : phase < 180 ? "Waxing moon" : "Waning moon";
+  const fraction = Illumination(Body.Moon, date).phase_fraction;
+  const illumination = Math.round(100 * fraction);
+  const waxing = MoonPhase(date) < 180;
+  const moon = illumination === 0 ? "New moon"
+    : illumination === 100 ? "Full moon"
+    : illumination === 50 ? (waxing ? "First quarter" : "Last quarter")
+    : `${waxing ? "Waxing" : "Waning"} ${fraction < 0.5 ? "crescent" : "gibbous"}`;
 
   return {
     date: calendar.format(date),
@@ -44,7 +47,7 @@ export function sky(date) {
     daylight: `${Math.floor(minutes / 60)}h ${minutes % 60}m`,
     sunAltitude: altitude(Body.Sun, date),
     moonAltitude: altitude(Body.Moon, date),
-    moon, illumination,
+    moon, illumination, fraction, waxing,
     // The curve samples equal intervals of elapsed time between rise and set.
     progress: (date - rise) / span,
     arc: Array.from({ length: 61 }, (_, i) => altitude(Body.Sun, new Date(+rise + i * span / 60))),

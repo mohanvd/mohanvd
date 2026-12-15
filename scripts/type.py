@@ -55,9 +55,10 @@ def outline(text, font, px, letter_spacing, weight, opsz=None):
         hb_font.draw_glyph_with_pen(info.codepoint, pen)
         if d := pen.getCommands():
             paths.append(f'<path transform="translate({number(x + position.x_offset)},0)" d="{d}"/>')
-        x += position.x_advance + tracking
+        x += position.x_advance + (0.045 * upem if text[info.cluster] == " " else tracking)
     scale = px / upem
-    return f'<g transform="scale({scale:.5f},-{scale:.5f})">{"".join(paths)}</g>'
+    return {"svg": f'<g transform="scale({scale:.5f},-{scale:.5f})">{"".join(paths)}</g>',
+            "width": (x - tracking) * scale}
 
 
 def atlas(font, opsz, weight):
@@ -103,6 +104,9 @@ def atlas(font, opsz, weight):
 
 if __name__ == "__main__":
     print(json.dumps({
-        "name": outline("Mohanad Tarek", SERIF, 104, -0.045, 400, 18),
+        "name": outline("Mohanad Tarek", SERIF, 106, -0.05, 400, 28),
+        "place": outline("Alexandria,", "newsreader-italic-latin-var.woff2", 51, -0.025, 400, 18),
+        "links": {label: outline(label, SERIF, 33, -0.015, 450, 15)
+                  for label in ["Website", "CV", "Email", "Almanac"]},
         "note": atlas(SERIF, float(sys.argv[2]), 400),
     }))
