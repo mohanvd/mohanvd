@@ -1,17 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./art/harbour-dark.svg">
-  <img alt="Mohanad Tarek. A sailboat passing the Citadel of Qaitbay in Alexandria." src="./art/harbour-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mohanvd/mohanvd/window/alexandria-dark.svg">
+  <img alt="Mohanad Tarek. A sailboat off the Citadel of Qaitbay. The Almanac has the date and sky readings for Alexandria." src="https://raw.githubusercontent.com/mohanvd/mohanvd/window/alexandria-light.svg" width="100%">
 </picture>
 
-I’m in my final year at Alexandria STEM School. Our capstone, [Invigil](https://github.com/mohanvd/invigil), is a prototype that flags nearby Bluetooth devices in an exam hall. I wrote the receiver firmware and the dashboard.
-
-I also built [EduTrace](https://github.com/mohanvd/edutraceapp) for students at Egypt’s STEM schools. The curriculum viewer is open source.
-
-[mohanadtarek.com](https://mohanadtarek.com) &emsp; [CV](https://mohanadtarek.com/cv) &emsp; [me@mohanadtarek.com](mailto:me@mohanadtarek.com)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mohanvd/mohanvd/window/window-dark.svg">
-  <img alt="A dated snapshot of Alexandria’s weather and sky. The readings are available in text below." src="https://raw.githubusercontent.com/mohanvd/mohanvd/window/window-light.svg" width="100%">
-</picture>
-
-[Alexandria readings in local time](https://github.com/mohanvd/mohanvd/blob/window/reading.md) with weather data from [Open-Meteo](https://open-meteo.com/).
+<p align="center">
+  <a href="https://mohanadtarek.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./art/website-dark.svg"><img alt="Website, mohanadtarek.com" src="./art/website-light.svg" width="23%" height="94"></picture></a>
+  <a href="https://mohanadtarek.com/cv"><picture><source media="(prefers-color-scheme: dark)" srcset="./art/cv-dark.svg"><img alt="CV, Mohanad Tarek" src="./art/cv-light.svg" width="23%" height="94"></picture></a>
+  <a href="mailto:me@mohanadtarek.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./art/email-dark.svg"><img alt="Email me@mohanadtarek.com" src="./art/email-light.svg" width="23%" height="94"></picture></a>
+  <a href="https://github.com/mohanvd/mohanvd/blob/window/reading.md"><picture><source media="(prefers-color-scheme: dark)" srcset="./art/almanac-dark.svg"><img alt="Almanac, weather and sky over Alexandria" src="./art/almanac-light.svg" width="23%" height="94"></picture></a>
+</p>
